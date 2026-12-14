@@ -391,6 +391,70 @@ body{font-family:"PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",-apple-syst
   .rgrid{grid-template-columns:repeat(2,1fr)}
 }
 
+/* ==================== 登录 / 身份 ==================== */
+.login-layer{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0B3A2A 0%,#0A3325 45%,#082B1F 100%);padding:20px}
+.login-layer.on{display:flex}
+.login-layer:before{content:"";position:absolute;right:-120px;top:-140px;width:420px;height:420px;border-radius:50%;
+  border:52px solid rgba(255,255,255,.035);pointer-events:none}
+.login-layer:after{content:"";position:absolute;left:-140px;bottom:-160px;width:440px;height:440px;border-radius:50%;
+  border:60px solid rgba(16,166,107,.09);pointer-events:none}
+.login-box{position:relative;z-index:2;width:400px;max-width:100%;max-height:92vh;background:#fff;border-radius:22px;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.55);display:flex;flex-direction:column;overflow:hidden}
+.lb-head{text-align:center;padding:26px 22px 16px;background:linear-gradient(180deg,#F7FBF8,#fff)}
+.lb-ball{width:52px;height:52px;border-radius:50%;margin:0 auto 12px;
+  background:radial-gradient(circle at 32% 28%,#C8F27C,#8CD43F 58%,#5FA81F);display:grid;place-items:center;
+  box-shadow:0 8px 20px -8px rgba(140,212,63,.85)}
+.lb-ball svg{width:26px;height:26px;opacity:.9}
+.lb-head h3{font-size:19px;font-weight:700;letter-spacing:.3px}
+.lb-head p{font-size:12.5px;color:#879A90;margin-top:5px}
+.lb-search{padding:0 18px 10px}
+.lb-search input{width:100%;height:40px;border-radius:11px;border:1px solid #E7EDE9;background:#F9FCFA;
+  padding:0 13px;font-size:13px;font-family:inherit;outline:none;transition:.15s}
+.lb-search input:focus{border-color:#9BDBBC;box-shadow:0 0 0 3px rgba(16,166,107,.10);background:#fff}
+.lb-list{flex:1;overflow-y:auto;padding:0 14px;max-height:44vh;min-height:120px}
+.lb-item{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;border:none;
+  background:transparent;cursor:pointer;font-family:inherit;text-align:left;transition:.15s;margin-bottom:3px}
+.lb-item:hover{background:#F3F9F5}
+.lb-av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;font-size:13px;font-weight:600}
+.lb-nm{font-size:14px;font-weight:600;color:#15221C}
+.lb-tag{font-size:9.5px;font-weight:700;color:#0B7A4E;background:#E7F6EF;padding:2px 6px;border-radius:5px;margin-left:2px}
+.lb-go{margin-left:auto;font-size:17px;color:#C6D4CC;line-height:1}
+.lb-empty{padding:30px 0;text-align:center;font-size:12.5px;color:#879A90}
+.lb-foot{padding:12px 18px 18px;border-top:1px solid #F1F5F2;background:#FBFDFC}
+.lb-apply{width:100%;height:42px;border-radius:11px;border:1px dashed #B7DCC9;background:#F5FBF8;
+  color:#0B7A4E;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.lb-apply:hover{background:#EBF7F1;border-color:#8CCBAB}
+
+/* 顶部用户区 */
+.user-box{display:flex;align-items:center;gap:8px}
+.logout-btn{height:28px;padding:0 9px;border-radius:8px;border:1px solid #E7EDE9;background:#fff;
+  font-family:inherit;font-size:11px;color:#879A90;cursor:pointer;transition:.15s}
+.logout-btn:hover{background:#FDF2F1;border-color:#F3C9C5;color:#C0392B}
+
+/* 成员管理 */
+.adm-row{display:flex;align-items:center;gap:11px;padding:11px 18px;border-top:1px solid #F2F6F3}
+.adm-row:first-of-type{border-top:none}
+.adm-av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;font-size:13px;font-weight:600}
+.adm-info{flex:1;min-width:0}
+.adm-nm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.adm-sm{font-size:10.5px;color:#879A90;margin-top:2px}
+.adm-act{display:flex;gap:6px;flex:0 0 auto}
+
+/* 锁定（非本人） */
+.chk.locked{opacity:.4;cursor:not-allowed;position:relative}
+.chk.locked:after{content:"🔒";font-size:9px;margin-left:3px}
+
+@media (max-width: 860px){
+  .login-box{width:100%;border-radius:18px}
+  .lb-list{max-height:38vh}
+  .user-box .avatar .n{display:none}
+  .adm-row{padding:10px 13px;gap:9px}
+  .adm-act .tb-btn{padding:0 8px;font-size:11px}
+}
+
 </style>
 <script>
 /*
@@ -440,6 +504,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
 </script>
 </head>
 <body>
+<div class="login-layer" id="loginLayer"></div>
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -454,6 +519,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       <a data-v="rank"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 21h8M12 17v4M7 4h10v3a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>战力排行</a>
       <a data-v="members"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0113 0M17 11a3 3 0 100-6M18.5 20a5.5 5.5 0 00-3-4.9"/></svg>成员缴费</a>
       <a data-v="fund"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19M6 15h4"/></svg>费用台账</a>
+      <a data-v="admin"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg>成员管理<span class="badge" id="navAdminBadge" style="display:none">0</span></a>
       <div class="nav-label" style="padding-top:18px">移动端</div>
       <a data-v="mobile"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>报名小程序</a>
     </nav>
@@ -479,7 +545,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
       <button class="tb-btn" id="btnExport">导出 CSV</button>
       <button class="tb-btn" id="btnReset">重置数据</button>
       <span id="cloudStatus" class="cloud-status off">本地模式</span>
-      <div class="avatar"><div class="a">刘</div><div class="n">刘健<span>俱乐部管理员</span></div></div>
+      <div id="userBox" class="user-box"></div>
     </header>
 
     <div class="content">
@@ -607,6 +673,11 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
         </div>
       </section>
 
+      <!-- ============ 成员管理 ============ -->
+      <section class="view" id="v-admin">
+        <div id="adminBody"></div>
+      </section>
+
       <!-- ============ 移动端 ============ -->
       <section class="view" id="v-mobile">
         <div class="phone-wrap">
@@ -690,23 +761,23 @@ window.CLOUD_CONFIG = {
 window.SEED = {
   meta:{club:"深能网球新星", season:"2026 赛季", syncAt:"2026-12-11 10:20", source:"深能网球新星活动记录统计表"},
   members:[
-    {id:"m01",name:"付董",paid:1000,fine:0,note:"",join:"2026-04"},
-    {id:"m02",name:"刘健",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m03",name:"王菁洋",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m04",name:"吴晓龙",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m05",name:"王乐怡",paid:500,fine:50,note:"11月4日缴款50元",join:"2026-04"},
-    {id:"m06",name:"王森",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m07",name:"龙华香",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m08",name:"陶文迪",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m09",name:"张子航",paid:500,fine:0,note:"",join:"2026-04"},
-    {id:"m10",name:"王瑜",paid:500,fine:0,note:"",join:"2026-05"},
-    {id:"m11",name:"张晋敏",paid:1000,fine:0,note:"",join:"2026-05"},
-    {id:"m12",name:"李婷",paid:500,fine:50,note:"10月28日缴款50元",join:"2026-06"},
-    {id:"m13",name:"郭慧珊",paid:500,fine:0,note:"",join:"2026-07"},
-    {id:"m14",name:"卢慧珊",paid:500,fine:0,note:"",join:"2026-07"},
-    {id:"m15",name:"张大玮",paid:500,fine:0,note:"",join:"2026-08"},
-    {id:"m16",name:"陈辉",paid:500,fine:0,note:"",join:"2026-08"},
-    {id:"m17",name:"李建军",paid:0,fine:50,note:"12月2日缴款50元",join:"2026-09"}
+    {id:"m01",name:"付董",paid:1000,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m02",name:"刘健",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m03",name:"王菁洋",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m04",name:"吴晓龙",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m05",name:"王乐怡",paid:500,fine:50,note:"11月4日缴款50元",join:"2026-04",status:"active"},
+    {id:"m06",name:"王森",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m07",name:"龙华香",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m08",name:"陶文迪",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m09",name:"张子航",paid:500,fine:0,note:"",join:"2026-04",status:"active"},
+    {id:"m10",name:"王瑜",paid:500,fine:0,note:"",join:"2026-05",status:"active"},
+    {id:"m11",name:"张晋敏",paid:1000,fine:0,note:"",join:"2026-05",status:"active"},
+    {id:"m12",name:"李婷",paid:500,fine:50,note:"10月28日缴款50元",join:"2026-06",status:"active"},
+    {id:"m13",name:"郭慧珊",paid:500,fine:0,note:"",join:"2026-07",status:"active"},
+    {id:"m14",name:"卢慧珊",paid:500,fine:0,note:"",join:"2026-07",status:"active"},
+    {id:"m15",name:"张大玮",paid:500,fine:0,note:"",join:"2026-08",status:"active"},
+    {id:"m16",name:"陈辉",paid:500,fine:0,note:"",join:"2026-08",status:"active"},
+    {id:"m17",name:"李建军",paid:0,fine:50,note:"12月2日缴款50元",join:"2026-09",status:"active"}
   ],
   events:[
     {id:"e01",date:"2026-04-29",status:"已完成",type:"场地费用",cost:240,players:["付董","刘健","吴晓龙","王乐怡"],note:""},
@@ -1042,7 +1113,8 @@ const save = () => {
   if(window.CloudSync) window.CloudSync.dirty();
 };
 /* 旧数据迁移：费用台账改为派生计算 */
-if(!S.settings) S.settings = { gift: 800 };
+if(!S.settings) S.settings = { gift: 800, adminId: 'm02' };
+if(!S.settings.adminId) S.settings.adminId = 'm02';
 if(!Array.isArray(S.members)) S.members = [];
 if(!Array.isArray(S.events)) S.events = [];
 if(!Array.isArray(S.levels)) S.levels = [];
@@ -1082,6 +1154,7 @@ const TITLES = {
   rank:['战力排行','网球等级自测表 · '+S.levels.length+' 人参与'],
   members:['成员缴费',S.members.length+' 名成员 · 2026 年缴费情况'],
   fund:['费用台账','场地费用与其他费用使用统计'],
+  admin:['成员管理','审核申请 · 重置口令 · 成员状态'],
   mobile:['报名小程序','移动端预览 · 成员自助报名']
 };
 let charts = {};
@@ -1114,7 +1187,14 @@ function render(v){
   if(v==='rank') renderRank();
   if(v==='members') renderMembers();
   if(v==='fund') renderFund();
+  if(v==='admin' && window.__Auth) window.__Auth.renderAdmin();
   if(v==='mobile') renderMobile();
+  if(window.__Auth){
+    const pd = window.__Auth.pending().length;
+    const bd = document.getElementById('navAdminBadge');
+    if(bd){ bd.textContent = pd; bd.style.display = pd ? '' : 'none'; }
+    if(v==='admin') window.__Auth.renderAdmin();
+  }
   $('#sideBalance').textContent = money(balance());
   $('#sideBar').style.width = Math.min(100, (totalCost()/((income()+giftAmt())||1))*100).toFixed(1)+'%';
 }
@@ -1205,8 +1285,13 @@ $('#evSearch') && $('#evSearch').addEventListener('input', e=>{ evKeyword = e.ta
 
 function openEvent(id){
   const e = S.events.find(x=>x.id===id); if(!e) return;
-  const opts = S.members.map(m=>`<label class="chk ${(e.players||[]).includes(m.name)?'on':''}">
-    <input type="checkbox" value="${m.name}" ${(e.players||[]).includes(m.name)?'checked':''}>${m.name}</label>`).join('');
+  const admin = isAdmin(), mine = myName();
+  const opts = S.members.filter(m=>(m.status||'active')==='active' || (e.players||[]).includes(m.name))
+    .map(m=>{
+      const locked = !admin && m.name !== mine;
+      return `<label class="chk ${(e.players||[]).includes(m.name)?'on':''} ${locked?'locked':''}">
+        <input type="checkbox" value="${m.name}" ${(e.players||[]).includes(m.name)?'checked':''} ${locked?'disabled':''}>${m.name}</label>`;
+    }).join('');
   openModal('活动详情 · ' + e.date, `
     <div class="field"><label>活动日期</label><input type="date" id="evDate" value="${e.date}"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -1219,7 +1304,7 @@ function openEvent(id){
     <div class="field"><label>参与人员 <span style="color:#879A90;font-weight:400">（已选 <b id="evPCount">${(e.players||[]).length}</b> 人）</span></label>
       <div class="chk-grid" id="evPlayers">${opts}</div></div>
     <div class="field"><label>备注</label><textarea id="evNote" placeholder="如：增加一个小时室内场">${e.note||''}</textarea></div>`,
-    `<button class="tb-btn" onclick="delEvent('${e.id}')" style="margin-right:auto;color:#C0392B">删除</button>
+    `${isAdmin()?`<button class="tb-btn" onclick="delEvent('${e.id}')" style="margin-right:auto;color:#C0392B">删除</button>`:'<span style="margin-right:auto"></span>'}
      <button class="tb-btn" data-close>取消</button><button class="tb-btn primary" onclick="saveEvent('${e.id}')">保存</button>`);
   $$('#evPlayers .chk').forEach(l=>l.onclick=ev=>{ const i=l.querySelector('input'); if(ev.target!==i) i.checked=!i.checked;
     l.classList.toggle('on', i.checked); $('#evPCount').textContent = $$('#evPlayers input:checked').length; });
@@ -1264,7 +1349,9 @@ const DIMS = [['fh','正手'],['bh','反手'],['serve','发球/接发'],['net','
 let curSel = null;
 function renderSelftest(){
   if(!S.members.length){ $('#selKpi').innerHTML=''; $('#memberPick').innerHTML=''; $('#dimList').innerHTML='<div class="hint">请先在「成员缴费」中添加成员</div>'; $('#radarCards').innerHTML=''; return; }
-  if(!curSel || !S.members.some(m=>m.name===curSel)) curSel = S.members[0].name;
+  const _admin = isAdmin(), _mine = myName();
+  if(!_admin && _mine && S.members.some(m=>m.name===_mine)) curSel = _mine;
+  else if(!curSel || !S.members.some(m=>m.name===curSel)) curSel = S.members[0].name;
   let L = S.levels.find(l=>l.name===curSel);
   if(!L){ L = {name:curSel,fh:3,bh:3,serve:3,net:3,all:3,power:3.00}; S.levels.push(L); }
   const avg = ((L.fh+L.bh+L.serve+L.net)/4);
@@ -1273,7 +1360,9 @@ function renderSelftest(){
     ${kpi('平均战力', (S.levels.reduce((a,x)=>a+x.power,0)/S.levels.length).toFixed(2),'','var(--blue-l)','#2A5FCB', iconBars(), '队内中位数 '+(()=>{const a=[...S.levels].sort((x,y)=>x.power-y.power);const n=a.length;return n%2?a[(n-1)/2].power.toFixed(2):((a[n/2-1].power+a[n/2].power)/2).toFixed(2);})())}
     ${kpi('最高战力', Math.max(...S.levels.map(x=>x.power)).toFixed(2), S.levels.slice().sort((a,b)=>b.power-a.power)[0]?.name,'#FDF3E3','#B9770E', iconTrophy(), '<span class="tag up">4.0 分制</span>')}
     ${kpi('待完成自测', Math.max(0,S.members.length-S.levels.length), '人','#F1F3F5','#6B7A72', iconClock(), '已推送提醒 · 12/10')}`;
-  $('#memberPick').innerHTML = S.levels.map(p=>`<button class="pbtn ${p.name===curSel?'':'ghost'}" data-sel="${p.name}">${p.name}</button>`).join('');
+  const _pickList = _admin ? S.levels : S.levels.filter(p=>p.name===_mine);
+  $('#memberPick').innerHTML = _pickList.map(p=>`<button class="pbtn ${p.name===curSel?'':'ghost'}" data-sel="${p.name}">${p.name}</button>`).join('')
+    || `<span class="hint">你还没有自测记录，点击下方刻度开始打分</span>`;
   $$('#memberPick [data-sel]').forEach(b=>b.onclick=()=>{ curSel=b.dataset.sel; renderSelftest(); });
   $('#dimList').innerHTML = DIMS.map(([k,lab])=>`
     <div class="dim"><span class="dn">${lab}</span>
@@ -1520,7 +1609,8 @@ document.addEventListener('DOMContentLoaded', ()=>{
         window.__cloudApplying = true;
         try {
           S = st;
-          if(!S.settings) S.settings = { gift: 800 };
+          if(!S.settings) S.settings = { gift: 800, adminId: 'm02' };
+if(!S.settings.adminId) S.settings.adminId = 'm02';
           if(!Array.isArray(S.members)) S.members = [];
           if(!Array.isArray(S.events)) S.events = [];
           if(!Array.isArray(S.levels)) S.levels = [];
@@ -1547,6 +1637,290 @@ function exportCSV(){
   a.download = '深能网球新星_活动记录_'+new Date().toISOString().slice(0,10)+'.csv';
   a.click(); toast('已导出 CSV');
 }
+</script>
+<script>/* ==================== 身份与权限（方案 B：姓名 + 口令） ==================== */
+(function(){
+  const SESSION_KEY = 'tennis_session_v1';
+  let ME = null;   // { memberId, name, ts }
+
+  /* ---------- 基础 ---------- */
+  const adminId = () => (S.settings && S.settings.adminId) || 'm02';
+  const active   = () => S.members.filter(m => (m.status || 'active') === 'active');
+  const pending  = () => S.members.filter(m => m.status === 'pending');
+  const rejected = () => S.members.filter(m => m.status === 'rejected');
+  const left     = () => S.members.filter(m => m.status === 'left');
+
+  const load = () => { try { ME = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(e) { ME = null; } };
+  const persist = () => { if(ME) localStorage.setItem(SESSION_KEY, JSON.stringify(ME)); else localStorage.removeItem(SESSION_KEY); };
+
+  const isAdmin  = () => !!(ME && ME.memberId === adminId());
+  const myName   = () => ME ? ME.name : '';
+  const loggedIn = () => !!(ME && S.members.some(m => m.id === ME.memberId && (m.status||'active') === 'active'));
+
+  /* ---------- 登录界面 ---------- */
+  function showLogin(){
+    const host = document.getElementById('loginLayer');
+    if(!host) return;
+    const list = active();
+    host.innerHTML = `
+      <div class="login-box">
+        <div class="lb-head">
+          <div class="lb-ball"><svg viewBox="0 0 24 24" fill="none" stroke="#0B3A2A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18"/></svg></div>
+          <h3>深能网球新星</h3>
+          <p>请选择你的名字开始使用</p>
+        </div>
+        <div class="lb-search"><input id="lbSearch" placeholder="输入名字筛选…" autocomplete="off"></div>
+        <div class="lb-list" id="lbList">
+          ${list.map(m => `<button class="lb-item" data-id="${m.id}">
+            <span class="lb-av" style="background:${colorOf(m.name)}">${m.name.slice(-1)}</span>
+            <span class="lb-nm">${m.name}</span>
+            ${m.id===adminId() ? '<span class="lb-tag">管理员</span>' : ''}
+            <span class="lb-go">›</span>
+          </button>`).join('') || '<div class="lb-empty">暂无成员，请联系管理员</div>'}
+        </div>
+        <div class="lb-foot">
+          <button class="lb-apply" id="lbApply">没有我的名字？申请加入</button>
+        </div>
+      </div>`;
+    host.classList.add('on');
+    document.body.style.overflow = 'hidden';
+
+    const filter = () => {
+      const kw = (document.getElementById('lbSearch').value || '').trim();
+      document.querySelectorAll('#lbList .lb-item').forEach(el => {
+        el.style.display = (!kw || el.querySelector('.lb-nm').textContent.includes(kw)) ? '' : 'none';
+      });
+    };
+    document.getElementById('lbSearch').oninput = filter;
+    document.querySelectorAll('#lbList .lb-item').forEach(b => {
+      b.onclick = () => pick(b.dataset.id);
+    });
+    document.getElementById('lbApply').onclick = showApply;
+  }
+
+  function hideLogin(){
+    const host = document.getElementById('loginLayer');
+    if(host){ host.classList.remove('on'); host.innerHTML = ''; }
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- 选择身份（含口令） ---------- */
+  function pick(id){
+    const m = S.members.find(x => x.id === id);
+    if(!m) return;
+    if(m.pin){
+      openModal('验证身份 · ' + m.name, `
+        <div class="field"><label>请输入 4 位口令</label>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+            style="letter-spacing:8px;text-align:center;font-size:20px;height:48px">
+          <div class="hint" id="pinMsg" style="color:#C0392B;min-height:16px"></div>
+        </div>`,
+        `<button class="tb-btn" data-close>取消</button><button class="tb-btn primary" onclick="window.__Auth.doPin('${id}')">进入</button>`);
+      setTimeout(() => { const i = document.getElementById('pinInput'); if(i) i.focus(); }, 120);
+      return;
+    }
+    doLogin(id);
+  }
+
+  function doPin(id){
+    const m = S.members.find(x => x.id === id);
+    const v = (document.getElementById('pinInput').value || '').trim();
+    const msg = document.getElementById('pinMsg');
+    if(v !== String(m.pin)){ msg.textContent = '口令不对，再试一次'; return; }
+    closeModal();
+    doLogin(id);
+  }
+
+  function doLogin(id){
+    const m = S.members.find(x => x.id === id);
+    if(!m) return;
+    ME = { memberId: m.id, name: m.name, ts: Date.now() };
+    persist();
+    hideLogin();
+    renderUser();
+    if(typeof go === 'function') go('dash');
+    toast('欢迎，' + m.name);
+  }
+
+  /* ---------- 申请加入 ---------- */
+  function showApply(){
+    openModal('申请加入', `
+      <div class="field"><label>姓名 <span style="color:#E8574C">*</span></label>
+        <input id="apName" placeholder="真实姓名，方便管理员识别" maxlength="8"></div>
+      <div class="field"><label>手机号后四位 <span style="color:#E8574C">*</span></label>
+        <input id="apPhone" inputmode="numeric" maxlength="4" placeholder="用于区分重名"></div>
+      <div class="field"><label>设置 4 位口令 <span style="color:#879A90;font-weight:400">（以后登录用）</span></label>
+        <input id="apPin" type="password" inputmode="numeric" maxlength="4" placeholder="4 位数字"></div>
+      <div class="field"><label>备注 <span style="color:#879A90;font-weight:400">（选填）</span></label>
+        <input id="apNote" placeholder="如：李婷推荐"></div>
+      <div class="hint" id="apMsg" style="color:#C0392B;min-height:16px"></div>`,
+      `<button class="tb-btn" data-close>取消</button><button class="tb-btn primary" onclick="window.__Auth.submitApply()">提交申请</button>`);
+  }
+
+  function submitApply(){
+    const name  = (document.getElementById('apName').value || '').trim();
+    const phone = (document.getElementById('apPhone').value || '').trim();
+    const pin   = (document.getElementById('apPin').value || '').trim();
+    const note  = (document.getElementById('apNote').value || '').trim();
+    const msg   = document.getElementById('apMsg');
+    if(!name) return msg.textContent = '请填写姓名';
+    if(!/^\d{4}$/.test(phone)) return msg.textContent = '手机号后四位要填 4 个数字';
+    if(!/^\d{4}$/.test(pin)) return msg.textContent = '口令要设 4 位数字';
+    if(S.members.some(m => m.name === name && (m.status||'active') !== 'rejected'))
+      return msg.textContent = '这个名字已存在，请在列表里选择';
+
+    S.members.push({
+      id: 'm' + Date.now(), name, paid: 0, fine: 0, note,
+      join: new Date().toISOString().slice(0,7),
+      status: 'pending', pin, phone, appliedAt: Date.now(), leftAt: null
+    });
+    save(); closeModal();
+    toast('申请已提交，等管理员通过', 'ok');
+    if(typeof renderAdmin === 'function') renderAdmin();
+  }
+
+  /* ---------- 成员管理（审核） ---------- */
+  function approve(id){
+    const m = S.members.find(x => x.id === id); if(!m) return;
+    m.status = 'active'; m.approvedAt = Date.now();
+    save(); renderAdmin(); toast('已通过：' + m.name, 'ok');
+  }
+  function reject(id){
+    const m = S.members.find(x => x.id === id); if(!m) return;
+    if(!confirm('拒绝「' + m.name + '」的申请？他会进入「已拒绝」列表，之后可以恢复。')) return;
+    m.status = 'rejected'; m.rejectedAt = Date.now();
+    save(); renderAdmin(); toast('已拒绝：' + m.name, 'ok');
+  }
+  function restore(id){
+    const m = S.members.find(x => x.id === id); if(!m) return;
+    m.status = 'active'; delete m.rejectedAt; delete m.leftAt;
+    save(); renderAdmin(); toast('已恢复：' + m.name, 'ok');
+  }
+  function markLeft(id){
+    const m = S.members.find(x => x.id === id); if(!m) return;
+    if(!confirm('标记「' + m.name + '」已退出？\n历史记录会保留，只是不能再登录。')) return;
+    m.status = 'left'; m.leftAt = Date.now();
+    save(); renderAdmin(); toast('已标记退出：' + m.name, 'ok');
+  }
+  function setPin(id){
+    const m = S.members.find(x => x.id === id); if(!m) return;
+    openModal('重置口令 · ' + m.name, `
+      <div class="field"><label>新的 4 位口令</label>
+        <input id="npPin" type="password" inputmode="numeric" maxlength="4" placeholder="留空则清除口令"
+          style="letter-spacing:8px;text-align:center;font-size:20px;height:48px">
+      </div>`,
+      `<button class="tb-btn" data-close>取消</button><button class="tb-btn primary" onclick="window.__Auth.savePin('${id}')">保存</button>`);
+  }
+  function savePin(id){
+    const m = S.members.find(x => x.id === id); if(!m) return;
+    const v = (document.getElementById('npPin').value || '').trim();
+    if(v && !/^\d{4}$/.test(v)){ toast('口令要 4 位数字', 'err'); return; }
+    if(v) m.pin = v; else delete m.pin;
+    save(); closeModal(); renderAdmin(); toast(v ? '口令已更新' : '已清除口令', 'ok');
+  }
+
+  /* ---------- 渲染成员管理页 ---------- */
+  function row(m, actions){
+    return `<div class="adm-row">
+      <span class="adm-av" style="background:${colorOf(m.name)}">${m.name.slice(-1)}</span>
+      <div class="adm-info">
+        <div class="adm-nm">${m.name} ${m.id===adminId()?'<span class="lb-tag">管理员</span>':''}</div>
+        <div class="adm-sm">${m.phone ? '尾号 '+m.phone+' · ' : ''}加入 ${m.join||'—'}${m.pin?' · 已设口令':' · 无口令'}</div>
+      </div>
+      <div class="adm-act">${actions}</div>
+    </div>`;
+  }
+
+  function renderAdmin(){
+    const host = document.getElementById('adminBody');
+    if(!host) return;
+    if(!isAdmin()){
+      host.innerHTML = `<div class="card" style="padding:40px 20px;text-align:center;color:#879A90">
+        仅管理员可查看成员管理</div>`;
+      return;
+    }
+    const p = pending(), r = rejected(), l = left(), a = active();
+    host.innerHTML = `
+      <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+        ${kpi('正式成员', a.length, '人', 'var(--primary-l)','var(--primary-d)', iconUsers(), '可正常登录')}
+        ${kpi('待审核', p.length, '人', '#FDF3E3','#B9770E', iconClock(), p.length?'需要处理':'暂无申请')}
+        ${kpi('已拒绝', r.length, '人', '#F1F3F5','#6B7A72', iconBars(), '可恢复')}
+        ${kpi('已退出', l.length, '人', '#F1F3F5','#6B7A72', iconClock(), '历史保留')}
+      </div>
+
+      ${p.length ? `<div class="card" style="margin-top:14px">
+        <div class="sec"><div><h3>待审核申请</h3><div class="desc">通过后即可登录使用</div></div></div>
+        ${p.map(m => row(m, `<button class="tb-btn sm" onclick="window.__Auth.reject('${m.id}')">拒绝</button>
+          <button class="tb-btn sm primary" onclick="window.__Auth.approve('${m.id}')">通过</button>`)).join('')}
+      </div>` : ''}
+
+      <div class="card" style="margin-top:14px">
+        <div class="sec"><div><h3>正式成员</h3><div class="desc">共 ${a.length} 人，可正常登录</div></div>
+          <button class="tb-btn sm primary" onclick="newMember()">+ 添加成员</button></div>
+        ${a.map(m => row(m, `<button class="tb-btn sm" onclick="window.__Auth.setPin('${m.id}')">口令</button>
+          ${m.id!==adminId()?`<button class="tb-btn sm" style="color:#C0392B" onclick="window.__Auth.markLeft('${m.id}')">退出</button>`:''}`)).join('')}
+      </div>
+
+      ${r.length ? `<div class="card" style="margin-top:14px">
+        <div class="sec"><div><h3>已拒绝</h3><div class="desc">可恢复为正式成员</div></div></div>
+        ${r.map(m => row(m, `<button class="tb-btn sm primary" onclick="window.__Auth.restore('${m.id}')">恢复</button>`)).join('')}
+      </div>` : ''}
+
+      ${l.length ? `<div class="card" style="margin-top:14px">
+        <div class="sec"><div><h3>已退出</h3><div class="desc">历史记录完整保留</div></div></div>
+        ${l.map(m => row(m, `<button class="tb-btn sm primary" onclick="window.__Auth.restore('${m.id}')">恢复</button>`)).join('')}
+      </div>` : ''}`;
+  }
+
+  /* ---------- 顶部用户信息 ---------- */
+  function renderUser(){
+    const box = document.getElementById('userBox');
+    if(!box) return;
+    if(!ME){
+      box.innerHTML = `<button class="tb-btn sm" onclick="window.__Auth.logout()">登录</button>`;
+      return;
+    }
+    const m = S.members.find(x => x.id === ME.memberId);
+    const nm = m ? m.name : ME.name;
+    box.innerHTML = `<div class="avatar"><div class="a" style="background:${colorOf(nm)}">${nm.slice(-1)}</div>
+      <div class="n">${nm}<span>${isAdmin()?'俱乐部管理员':'成员'}</span></div></div>
+      <button class="logout-btn" title="退出登录" onclick="window.__Auth.logout()">退出</button>`;
+  }
+
+  function logout(){
+    if(!confirm('退出登录后需要重新选择名字，确定吗？')) return;
+    ME = null; persist(); renderUser(); showLogin();
+  }
+
+  /* ---------- 启动 ---------- */
+  function boot(){
+    load();
+    // 会话有效性校验
+    if(ME && !S.members.some(m => m.id === ME.memberId && (m.status||'active') === 'active')){
+      ME = null; persist();
+    }
+    renderUser();
+    if(!loggedIn()) showLogin();
+  }
+
+  window.__Auth = {
+    get me(){ return ME; },
+    isAdmin, myName, loggedIn, adminId,
+    active, pending, rejected, left,
+    showLogin, hideLogin, doPin, logout,
+    submitApply, approve, reject, restore, markLeft, setPin, savePin,
+    renderAdmin, renderUser, boot
+  };
+})();
+
+/* 便捷全局函数 */
+function isAdmin(){ return window.__Auth ? window.__Auth.isAdmin() : false; }
+function myName(){ return window.__Auth ? window.__Auth.myName() : ''; }
+function loggedIn(){ return window.__Auth ? window.__Auth.loggedIn() : false; }
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => { if(window.__Auth) window.__Auth.boot(); }, 0);
+});
 </script>
 
 </body>
