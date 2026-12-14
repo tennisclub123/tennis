@@ -206,8 +206,6 @@ body{font-family:"PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",-apple-syst
 .ptab div{font-size:9.5px;color:#A9B7B0;text-align:center}
 .ptab div.on{color:var(--primary-d);font-weight:700}
 .ptab svg{width:19px;height:19px;display:block;margin:0 auto 2px}
-.mobile-side{max-width:430px;padding-top:16px}
-.mobile-side .kick{font-size:12px;font-weight:700;color:var(--primary-d);letter-spacing:1.6px}
 .mobile-side h3{font-size:26px;font-weight:700;margin:12px 0 14px;line-height:1.35}
 .mobile-side p{font-size:13.5px;color:var(--ink2);line-height:1.95}
 .feat{display:grid;gap:12px;margin-top:22px}
@@ -293,11 +291,11 @@ body{font-family:"PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",-apple-syst
     background:rgba(255,255,255,.96);z-index:30}
   .topbar h2{font-size:15.5px;white-space:nowrap}
   .topbar .sub{font-size:10px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
-  .topbar>div:first-child{flex:1 1 0;min-width:0;overflow:hidden}
+  .topbar>div:first-child{flex:1 1 100%;min-width:0;overflow:hidden}
   #cloudStatus{order:2;flex:0 0 auto}
-  .avatar{order:3;margin-left:0;padding-left:0;flex:0 0 auto}
-  #btnExport{order:4;flex:1}
-  #btnReset{order:5;flex:1}
+  .avatar{order:3;margin-left:auto;padding-left:0;flex:0 0 auto}
+  #btnExport{order:4;flex:0 0 auto}
+  #btnReset{order:5;flex:0 0 auto}
   .search{order:9;margin-left:0;width:100%}
   .search input{width:100%;height:34px;font-size:12.5px;padding-left:32px}
   .search .si{top:9px;width:14px;height:14px}
@@ -378,8 +376,14 @@ body{font-family:"PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",-apple-syst
   .field label{font-size:11.5px}
   .field input,.field select{font-size:12.5px;height:36px}
 
-  /* 手机预览页（自己就在手机上，没必要再画一个手机） */
-  .phone-wrap{display:none}
+  /* 报名页：手机上直接铺满，不再套手机壳 */
+  .phone-wrap{display:block;padding:0;gap:0}
+  .phone{width:100%;height:auto;flex:none;border-radius:0;padding:0;box-shadow:none;background:transparent}
+  .phone .scr{border-radius:0;height:calc(100vh - 132px);min-height:420px}
+  .phone .notch{display:none}
+  .pscr-head{padding:16px 16px 14px}
+  .pscr-head h4{font-size:18px}
+  .ptab{position:sticky;bottom:0;padding:8px 0 10px}
 
   /* 图表降高 */
   .chart{height:210px!important}
@@ -696,16 +700,6 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
                 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19"/></svg>费用</div>
                 <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0114 0"/></svg>我的</div>
               </div>
-            </div>
-          </div>
-          <div class="mobile-side">
-            <div class="kick">MOBILE VIEW</div>
-            <h3>一部手机<br>完成报名与签到</h3>
-            <p>成员在微信 / 企业微信里打开即可自助报名，管理员在后台一键确认。活动结束后自动生成个人出勤与费用记录，无需再逐条核对多维表格。右侧手机可直接点击「报名」体验。</p>
-            <div class="feat">
-              <div class="f"><span class="n">1</span><div><b>报名表单一键生成</b><div class="d">复用现有「活动报名表」视图，无需重录</div></div></div>
-              <div class="f"><span class="n">2</span><div><b>出勤自动统计</b><div class="d">出勤排行、季度冠军奖励自动计算</div></div></div>
-              <div class="f"><span class="n">3</span><div><b>费用余额实时可见</b><div class="d">每场扣费后余额、赠送与罚金同步更新</div></div></div>
             </div>
           </div>
         </div>
@@ -1544,12 +1538,13 @@ function saveGift(){
 }
 
 /* ================= 移动端 ================= */
-let mobUser = '王菁洋', mobTab = '全部场次';
+let mobUser = '', mobTab = '全部场次';
 function renderMobile(){
+  mobUser = (window.__Auth && window.__Auth.myName()) || '';
   const mine = S.events.filter(e=>(e.players||[]).includes(mobUser) && e.status==='已完成').slice(-4).reverse();
   const todo = S.events.filter(e=>e.status==='未开始');
   const list = mobTab==='我的记录' ? mine : todo;
-  $('#phoneName').textContent = '你好，' + mobUser;
+  $('#phoneName').textContent = mobUser ? '你好，' + mobUser : '请先登录';
   $$('#phoneTabs span').forEach(s=>s.classList.toggle('on', s.textContent===mobTab));
   $('#phoneBody').innerHTML = list.map(e=>{
     const joined = (e.players||[]).includes(mobUser);
