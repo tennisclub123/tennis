@@ -1611,6 +1611,13 @@ if(!S.settings.adminId) S.settings.adminId = 'm02';
           if(!Array.isArray(S.levels)) S.levels = [];
           save();
           go(curView());
+          // 若停留在登录页，重新渲染名单（新成员通过审核后能立刻看到）
+          const ll = document.getElementById('loginLayer');
+          if(window.__Auth && ll && ll.classList.contains('on')){
+            const kw = (document.getElementById('lbSearch') || {}).value || '';
+            window.__Auth.showLogin();
+            if(kw){ const s = document.getElementById('lbSearch'); if(s){ s.value = kw; s.dispatchEvent(new Event('input')); } }
+          }
           toast('已同步他人修改');
         } finally {
           window.__cloudApplying = false;
