@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>深能网球新星 · 俱乐部运营台</title>
 <style>
+
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --bg:#F4F7F5;--side:#0B3A2A;--primary:#10A66B;--primary-d:#0B7A4E;--primary-l:#E7F6EF;
@@ -461,9 +462,26 @@ body{font-family:"PingFang SC","Microsoft YaHei","WenQuanYi Zen Hei",-apple-syst
   .adm-act .tb-btn{padding:0 8px;font-size:11px}
 }
 
+
+/* ---------- 出勤排行 · 时间段筛选 ---------- */
+.att-sec{flex-wrap:wrap;gap:10px}
+.att-filter{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.att-date{height:30px;border:1px solid var(--line);border-radius:8px;padding:0 7px;font-size:11.5px;
+  color:var(--ink);background:#fff;font-family:inherit;outline:none;min-width:118px}
+.att-date:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(16,166,107,.1)}
+.att-sep{font-size:11px;color:var(--muted)}
+.att-reset{height:30px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#F4F7F5;
+  color:var(--ink2);font-size:11.5px;cursor:pointer;font-family:inherit;transition:.16s}
+.att-reset:hover{background:#E9F3EE;color:var(--primary-d);border-color:#B6EA6E}
+@media (max-width:860px){
+  .att-filter{width:100%}
+  .att-date{flex:1;min-width:0}
+  .att-sep{flex:0 0 auto}
+  .att-reset{flex:0 0 auto}
+}
+
 </style>
-<script>
-/*
+<script>/*
 * Licensed to the Apache Software Foundation (ASF) under one
 * or more contributor license agreements.  See the NOTICE file
 * distributed with this work for additional information
@@ -560,7 +578,15 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
         <div class="kpis" id="dashKpi"></div>
         <div class="grid2">
           <div class="card">
-            <div class="sec"><div><h3>成员出勤排行</h3><div class="desc" id="attendDesc">按 2026 赛季已完成活动统计</div></div><a class="more" data-jump="rank">查看全部</a></div>
+            <div class="sec att-sec">
+              <div style="min-width:0"><h3>成员出勤排行</h3><div class="desc" id="attendDesc">按 2026 赛季已完成活动统计</div></div>
+              <div class="att-filter">
+                <input type="date" id="attFrom" class="att-date" aria-label="开始日期">
+                <span class="att-sep">至</span>
+                <input type="date" id="attTo" class="att-date" aria-label="结束日期">
+                <button type="button" class="att-reset" id="attReset">全部</button>
+              </div>
+            </div>
             <div id="chartAttend" class="chart" style="height:264px"></div>
           </div>
           <div class="card">
@@ -1134,9 +1160,13 @@ const income   = () => S.members.reduce((a,m)=>a+(Number(m.paid)||0),0);
 const usedBy   = t  => doneEvents().filter(e=>e.type===t).reduce((a,e)=>a+(Number(e.cost)||0),0);
 const giftAmt  = () => Number((S.settings&&S.settings.gift)||0);
 const balance  = () => income() + giftAmt() - totalCost();
-const attendList = () => {
+let attendFrom = '', attendTo = '';
+const attendList = (from, to) => {
+  let ev = doneEvents();
+  if(from) ev = ev.filter(e => e.date >= from);
+  if(to)   ev = ev.filter(e => e.date <= to);
   const m = {}; S.members.forEach(x=>m[x.name]=0);
-  doneEvents().forEach(e => (e.players||[]).forEach(p => { if(m[p]!==undefined) m[p]++; }));
+  ev.forEach(e => (e.players||[]).forEach(p => { if(m[p]!==undefined) m[p]++; }));
   return Object.entries(m).sort((a,b)=>b[1]-a[1]);
 };
 const powerOf = l => {
@@ -1194,6 +1224,17 @@ function render(v){
     if(v==='admin') window.__Auth.renderAdmin();
   }
   $('#sideBalance').textContent = money(balance());
+  // 出勤排行 · 时间段筛选
+  const attFromEl = $('#attFrom'), attToEl = $('#attTo');
+  if(attFromEl) attFromEl.onchange = () => { attendFrom = attFromEl.value; renderDash(); };
+  if(attToEl)   attToEl.onchange   = () => { attendTo = attToEl.value; renderDash(); };
+  const attResetEl = $('#attReset');
+  if(attResetEl) attResetEl.onclick = () => {
+    attendFrom = ''; attendTo = '';
+    if(attFromEl) attFromEl.value = '';
+    if(attToEl) attToEl.value = '';
+    renderDash();
+  };
   $('#sideBar').style.width = Math.min(100, (totalCost()/((income()+giftAmt())||1))*100).toFixed(1)+'%';
 }
 
@@ -1202,14 +1243,23 @@ function renderDash(){
   const total = totalCost(), fieldCost = costByType('场地费用'), otherCost = costByType('其他费用');
   const bal = balance();
   const gift = giftAmt();
-  const att = attendList();
+  const att = attendList(attendFrom, attendTo);
+  const cnt = att.filter(x=>x[1]>0).length;
+  const descEl = $('#attendDesc');
+  if(descEl) descEl.textContent = (attendFrom || attendTo)
+    ? `${attendFrom || '最早'} 至 ${attendTo || '最新'} · ${cnt} 人出勤`
+    : '按 2026 赛季已完成活动统计';
   $('#dashKpi').innerHTML = `
     ${kpi('俱乐部成员', S.members.length, '人', 'var(--primary-l)','var(--primary-d)', iconUsers(), `<span class="tag up">+2 本季</span> 全部完成缴费登记`)}
     ${kpi('已完成活动', doneEvents().length, '场', 'var(--blue-l)','#2A5FCB', iconCal(), `<span class="tag warn">${todoEvents().length} 场待开始</span> 最近：${MD(doneEvents().slice(-1)[0]?.date||'-')}`)}
     ${kpi('累计支出', money(total), '', '#FDF3E3','#B9770E', iconYuan(), `场租 ${money(fieldCost)} · 其他 ${money(otherCost)}`)}
     ${kpi('账户余额', money(bal), '', '#EAF7EF','#0B7A4E', iconCard(), `<span class="tag up">含赠送 ${money(gift)}</span> 预计可用 ${Math.floor(bal/600)} 场`)}
   `;
-  const top = att.slice(0,8).slice().reverse();
+  const top = att.filter(x=>x[1]>0).slice(0,8).slice().reverse();
+  if(!top.length){
+    chart('chartAttend').clear();
+    $('#chartAttend').innerHTML = '<div class="empty" style="padding:60px 0"><b>该时间段内没有出勤记录</b>换个日期范围试试</div>';
+  } else {
   chart('chartAttend').setOption({
     grid:{left:64,right:46,top:12,bottom:8},
     xAxis:{type:'value',splitLine:{lineStyle:{color:'#F1F5F2'}},axisLabel:{color:'#A9B7B0',fontSize:10},axisLine:{show:false},axisTick:{show:false}},
@@ -1217,6 +1267,7 @@ function renderDash(){
     series:[{type:'bar',barWidth:13,data:top.map((x,i)=>({value:x[1],itemStyle:{color:i===top.length-1?'#0B7A4E':(i>top.length-4?'#2FB97E':'#A9DDC3'),borderRadius:[0,5,5,0]}})),
       label:{show:true,position:'right',color:'#7A8A82',fontSize:10.5,formatter:'{c} 场'}}]
   }, true);
+  }
   chart('chartCost').setOption({
     tooltip:{trigger:'item',formatter:'{b}<br/>{c} 元 ({d}%)'},
     series:[{type:'pie',radius:['58%','82%'],center:['50%','50%'],itemStyle:{borderColor:'#fff',borderWidth:3,borderRadius:6},
@@ -1928,6 +1979,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(() => { if(window.__Auth) window.__Auth.boot(); }, 0);
 });
 </script>
+
 
 </body>
 </html>
